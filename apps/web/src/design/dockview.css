@@ -1,0 +1,413 @@
+/* 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh */
+/* dockview theme built from the design tokens. Applied through the `cockpit` theme in DockArea. */
+
+.dockview-theme-cockpit {
+  color-scheme: inherit;
+
+  /* Surfaces and text */
+  --dv-group-view-background-color: var(--panel);
+  --dv-tabs-and-actions-container-background-color: color-mix(
+    in oklab,
+    var(--bg) 20%,
+    var(--panel)
+  );
+  --dv-activegroup-visiblepanel-tab-background-color: var(--panel);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--panel);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--panel);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--panel);
+  --dv-activegroup-visiblepanel-tab-color: var(--text);
+  --dv-activegroup-hiddenpanel-tab-color: var(--muted);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--text);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--muted);
+  --dv-tab-divider-color: var(--line);
+  --dv-separator-border: transparent;
+  --dv-paneview-header-border-color: var(--line);
+  --dv-paneview-active-outline-color: var(--live);
+  --dv-tabs-container-scrollbar-color: var(--line);
+  --dv-icon-hover-background-color: var(--line);
+
+  /* Drag and drop */
+  --dv-drag-over-background-color: color-mix(in oklab, var(--live) 12%, transparent);
+  --dv-drag-over-border-color: var(--live);
+  --dv-drag-over-border: none;
+  --dv-edge-dock-indicator-color: var(--live);
+  --dv-edge-drop-strip-size: 8px;
+  --dv-overlay-z-index: 999;
+
+  /* Sizes */
+  --dv-tabs-and-actions-container-height: var(--row-h);
+  --dv-tabs-and-actions-container-font-size: var(--size-label);
+  --dv-tab-font-size: inherit;
+  --dv-tab-margin: 0;
+  --dv-tab-close-icon-size: inherit;
+  --dv-spacing-padding: 0px;
+  --dv-border-radius: var(--panel-radius);
+  --dv-tab-border-radius: 0px;
+  --dv-sash-border-radius: 0px;
+  --dv-dropdown-border-radius: var(--panel-radius);
+
+  /* Sashes: invisible until active */
+  --dv-sash-color: transparent;
+  --dv-active-sash-color: var(--live);
+  --dv-active-sash-transition-duration: var(--motion-fast);
+  --dv-active-sash-transition-delay: 0s;
+  --dv-transition-duration: var(--motion-fast);
+
+  /* Floating groups: no shadows, hairline border */
+  --dv-floating-box-shadow: none;
+  --dv-floating-border: 1px solid var(--line);
+  --dv-floating-group-border: none;
+  --dv-floating-group-dragging-opacity: 0.5;
+  --dv-floating-titlebar-height: var(--row-h);
+  --dv-floating-titlebar-background-color: var(--panel);
+  --dv-floating-titlebar-border-bottom: var(--dv-floating-border);
+
+  /* Transparent so the market-weather glow behind the dock shows in the gaps (tokens.css). */
+  background-color: transparent;
+}
+
+.dockview-theme-cockpit .dv-groupview {
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  overflow: hidden;
+  container: dock-group / inline-size;
+}
+
+.dockview-theme-cockpit .dv-tabs-and-actions-container {
+  border-bottom: 1px solid var(--line);
+}
+
+.dockview-theme-cockpit .dv-tab {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.dockview-theme-cockpit .dv-tab.dv-active-tab {
+  border-bottom: 1px solid var(--live);
+}
+
+.dockview-theme-cockpit .dv-default-tab-action {
+  opacity: 0;
+  transition: opacity var(--motion-fast);
+}
+
+.dockview-theme-cockpit .dv-tab:hover .dv-default-tab-action,
+.dockview-theme-cockpit .dv-tab:focus-within .dv-default-tab-action,
+.dockview-theme-cockpit .dv-default-tab-action:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .dockview-theme-cockpit .dv-default-tab-action {
+    opacity: 1;
+  }
+}
+
+/* Source and latency yield to the panel title, never the other way around. The full badge
+   remains available through its accessible name and native tooltip. */
+.dockview-theme-cockpit .dv-tabs-container {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.panel-badges {
+  max-width: 40cqi;
+}
+
+@container dock-group (max-width: 480px) {
+  .panel-badges .truth-badge-source,
+  .panel-badges .truth-badge-divider {
+    display: none;
+  }
+}
+
+@container dock-group (max-width: 360px) {
+  .panel-badges .truth-badge-label,
+  .panel-badges-count {
+    display: none;
+  }
+
+  .panel-badges .truth-badge {
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+/* Link group dot: a numbered disc in the group colour, or a dashed ring when unlinked. */
+.link-dot {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px dashed var(--muted);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--panel);
+  font-family: var(--font-num);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.link-dot:focus-visible {
+  outline: 1px solid var(--live);
+  outline-offset: 2px;
+}
+
+/* F9: open the group in its own window, or bring it back. A neutral interface control. */
+.panel-popout {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.panel-popout svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.panel-popout:hover {
+  color: var(--text);
+}
+
+.panel-popout:focus-visible {
+  outline: 1px solid var(--live);
+  outline-offset: 2px;
+}
+
+/* Detached panels retain the terminal's tab title, link dot and live source header.
+   Use the existing location state; no second window shell or theme synchronizer. */
+.dv-groupview:has(.panel-popout[data-location='popout']) {
+  border: 1px solid var(--line);
+  border-top: 3px double var(--muted);
+  border-radius: var(--panel-radius);
+  overflow: hidden;
+}
+
+.dv-groupview:has(.panel-popout[data-location='popout']) .dv-tabs-and-actions-container {
+  --dv-tabs-and-actions-container-height: calc(var(--row-h) + 12px);
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.dv-groupview:has(.panel-popout[data-location='popout']) .dv-tab {
+  font-family: var(--font-ui);
+  font-weight: 600;
+}
+
+.dv-groupview:has(.panel-popout[data-location='popout']) .dv-tab.dv-active-tab {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  order: -1;
+  background: var(--panel);
+}
+
+.popout-theme {
+  display: none;
+  padding: 2px 4px;
+  border-inline: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--font-num);
+  font-size: var(--size-label);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.popout-theme[data-location='popout'] {
+  display: inline-flex;
+}
+
+.popout-theme-light,
+:root[data-theme='light'] .popout-theme-dark {
+  display: none;
+}
+
+:root[data-theme='light'] .popout-theme-light {
+  display: inline;
+}
+
+.dock-popout-blocked {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(560px, calc(100% - 32px));
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--warn);
+  border-radius: var(--panel-radius);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--size-label);
+  transform: translateX(-50%);
+}
+
+.link-dot[data-link='1'] {
+  border: 0;
+  background: var(--link-1);
+}
+
+.link-dot[data-link='2'] {
+  border: 0;
+  background: var(--link-2);
+}
+
+.link-dot[data-link='3'] {
+  border: 0;
+  background: var(--link-3);
+}
+
+.link-dot[data-link='4'] {
+  border: 0;
+  background: var(--link-4);
+}
+
+/* One composited glass surface per group; widget interiors do not stack blurs.
+   Dense mode and the sustained-frame-budget fallback are deliberately solid. */
+.dock-cockpit {
+  height: 100%;
+  position: relative;
+}
+
+.dock-cockpit .dv-groupview {
+  position: relative;
+  background: var(--panel);
+}
+
+.dockview-theme-cockpit
+  :is(.market-panel, .session-panel, .news-panel, .macro-panel, .constellation-panel) {
+  background: transparent;
+}
+
+@supports (backdrop-filter: blur(6px)) {
+  :root:not([data-density='dense']) .dock-cockpit:not([data-render='solid']) .dv-groupview {
+    background: var(--glass-surface);
+    backdrop-filter: blur(6px);
+  }
+}
+
+.dock-cockpit .dv-groupview.dv-active-group::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: var(--panel-radius);
+  background:
+    linear-gradient(var(--live), var(--live)) left top / 14px 1px,
+    linear-gradient(var(--live), var(--live)) left top / 1px 14px,
+    linear-gradient(var(--live), var(--live)) right top / 14px 1px,
+    linear-gradient(var(--live), var(--live)) right top / 1px 14px,
+    linear-gradient(var(--live), var(--live)) left bottom / 14px 1px,
+    linear-gradient(var(--live), var(--live)) left bottom / 1px 14px,
+    linear-gradient(var(--live), var(--live)) right bottom / 14px 1px,
+    linear-gradient(var(--live), var(--live)) right bottom / 1px 14px;
+  background-repeat: no-repeat;
+}
+
+.cockpit-boot {
+  position: absolute;
+  z-index: 20;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border: 1px solid var(--live);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--live);
+  font: 10px var(--font-num);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+@container dock-group (max-width: 360px) {
+  .panel-badges .truth-badge-label {
+    display: inline;
+    font-size: 9px;
+  }
+
+  .panel-badges .truth-badge {
+    width: auto;
+    height: 16px;
+    padding-inline: 4px;
+    gap: 3px;
+  }
+}
+
+/* Static state glyphs: neutral setup/offline, amber restrictions; never price colours. */
+.truth-badge-mark {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.truth-badge[data-state='connecting'] .truth-badge-mark {
+  border: 1px dashed currentColor;
+  background: transparent;
+}
+
+.truth-badge[data-state='no-key'] .truth-badge-mark {
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+}
+
+.truth-badge[data-state='key-rejected'] .truth-badge-mark {
+  border-radius: 0;
+  background: transparent;
+}
+
+.truth-badge[data-state='key-rejected'] .truth-badge-mark::before,
+.truth-badge[data-state='key-rejected'] .truth-badge-mark::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 0;
+  width: 8px;
+  height: 1px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+.truth-badge[data-state='key-rejected'] .truth-badge-mark::after {
+  transform: rotate(-45deg);
+}
+
+.truth-badge[data-state='rate-limited'] .truth-badge-mark {
+  border-inline: 2px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+}
+
+.truth-badge[data-state='offline'] .truth-badge-mark {
+  height: 1px;
+  border-radius: 0;
+}

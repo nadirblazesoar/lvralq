@@ -1,0 +1,271 @@
+/* 📡 Signals → https://194-242-56-10.sslip.io/m/gh */
+/* Co-pilot (F1). Tokens only; no shadows, no motion beyond the shared button transitions. */
+
+.copilot-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: auto;
+  font-size: var(--size-ui);
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+
+.copilot-keys,
+.copilot-model,
+.copilot-ask,
+.copilot-starters,
+.copilot-answer {
+  padding: 8px var(--pad);
+}
+
+.copilot-keys {
+  display: grid;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.copilot-providers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.copilot-providers legend,
+.copilot-key-field span,
+.copilot-model span {
+  color: var(--muted);
+  font-size: var(--size-label);
+}
+
+.copilot-key-field,
+.copilot-model {
+  display: grid;
+  gap: 4px;
+}
+
+.copilot-model {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.copilot-keys input[type='password'],
+.copilot-ask input,
+.copilot-model select {
+  min-height: var(--row-h);
+  min-width: 0;
+  width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
+.copilot-key-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--size-label);
+}
+
+.copilot-key-actions a,
+.copilot-source a {
+  color: var(--text);
+}
+
+.copilot-key-toggle {
+  margin-left: 8px;
+}
+
+.copilot-ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.copilot-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 0;
+}
+
+.copilot-starters .chart-interval {
+  border-color: var(--line);
+  font-family: var(--font-ui);
+}
+
+.copilot-answer {
+  display: grid;
+  gap: var(--pad);
+  margin: 8px var(--pad) var(--pad);
+  padding: var(--pad);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--live);
+  border-radius: var(--panel-radius);
+  background: var(--panel);
+}
+
+.copilot-question {
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-size: var(--size-ui);
+  font-weight: 500;
+}
+
+.copilot-answer-text {
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.copilot-cite {
+  display: inline-block;
+  margin: 0 2px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text);
+  font-family: var(--font-num);
+  font-size: var(--size-label);
+  line-height: 1.4;
+  text-decoration: none;
+  vertical-align: 1px;
+}
+
+.copilot-cite.is-unknown {
+  border-style: dashed;
+}
+
+.copilot-source {
+  display: grid;
+  grid-template-columns: 4ch 9ch minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+  font-size: var(--size-label);
+  line-height: 1.5;
+}
+
+.copilot-source-kind,
+.copilot-stamp {
+  color: var(--muted);
+  font-size: var(--size-label);
+}
+
+.copilot-stamp {
+  margin: 0;
+}
+
+.copilot-error {
+  margin: 0;
+  color: var(--warn);
+  font-size: var(--size-label);
+}
+
+.copilot-saw summary {
+  color: var(--muted);
+  font-size: var(--size-label);
+  cursor: pointer;
+}
+
+.copilot-panel > .panel-toolbar {
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: 4px 8px;
+}
+
+.copilot-panel > .panel-toolbar .panel-heading,
+.copilot-panel > .panel-toolbar .copilot-key-toggle {
+  flex-shrink: 0;
+}
+
+.copilot-panel > .panel-toolbar .panel-caption {
+  flex: 1 1 120px;
+}
+
+.copilot-answer .markets-group {
+  padding: 0 0 8px;
+  font-size: var(--size-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.copilot-answer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.copilot-source .copilot-cite {
+  margin: 0;
+  text-align: center;
+}
+
+.copilot-source a {
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+
+.copilot-source:target {
+  outline: 1px solid var(--live);
+  outline-offset: 2px;
+}
+
+.copilot-answer-text a.copilot-cite {
+  border-color: color-mix(in srgb, var(--live) 40%, var(--line));
+  color: var(--live);
+}
+
+.copilot-cite:focus-visible,
+.copilot-source a:focus-visible,
+.copilot-saw summary:focus-visible {
+  outline: 2px solid var(--live);
+  outline-offset: 2px;
+}
+
+.copilot-saw {
+  padding: 8px;
+  border: 1px dashed var(--line);
+  border-radius: 4px;
+}
+
+.copilot-saw[open] summary {
+  margin-bottom: 8px;
+}
+
+/* Something on screen was not sent (Finnhub's terms): a plain muted note, not a warning. */
+.copilot-left-out {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: var(--size-label);
+}
+
+.copilot-source-kind {
+  font-family: var(--font-num);
+}
+
+.copilot-stamp {
+  line-height: 1.6;
+  font-family: var(--font-num);
+}
+
+@container dock-group (max-width: 380px) {
+  .copilot-source {
+    grid-template-columns: 4ch minmax(0, 1fr);
+    gap: 4px 8px;
+  }
+
+  .copilot-source > :last-child {
+    grid-column: 2;
+  }
+}

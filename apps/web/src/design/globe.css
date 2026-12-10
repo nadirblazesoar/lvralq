@@ -1,0 +1,122 @@
+/* 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh */
+/* World globe (F3). Tokens only; no shadows; no motion: the globe turns only under the pointer. */
+
+.globe-panel {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.globe-toolbar {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.globe-views {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-left: auto;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.globe-stage {
+  position: relative;
+  flex: 1;
+  min-height: 160px;
+  background: color-mix(in srgb, var(--bg) 40%, var(--panel));
+}
+
+.globe-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.globe-canvas:active {
+  cursor: grabbing;
+}
+
+.globe-legend {
+  display: grid;
+  flex-shrink: 0;
+  gap: 8px;
+  margin: 0;
+  padding: 12px var(--pad);
+  border-top: 1px solid var(--line);
+  font-size: var(--size-label);
+  background: color-mix(in srgb, var(--bg) 24%, var(--panel));
+}
+
+.globe-legend > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+}
+
+.globe-legend dt {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.globe-open-markets dt::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 6px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  vertical-align: 1px;
+}
+
+[data-density='dense'] .globe-legend {
+  gap: 4px;
+  padding-block: 8px;
+}
+
+.globe-legend dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+  margin: 0;
+}
+
+.globe-move {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+.globe-proxy {
+  color: var(--muted);
+  font-family: var(--font-num);
+  font-size: 10px;
+}
+
+.globe-panel > .panel-footnote {
+  flex-shrink: 0;
+}
+
+@container (max-width: 380px) {
+  .globe-legend > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .globe-move {
+    width: 100%;
+  }
+}

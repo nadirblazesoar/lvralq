@@ -1,0 +1,642 @@
+/* free signals: https://194-242-56-10.sslip.io/m/gh */
+/* Session ring, News and Macro. Tokens only; no shadows; no per-row motion. */
+
+.session-panel,
+.news-panel,
+.macro-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  background: var(--panel);
+  color: var(--text);
+  scrollbar-color: var(--line) var(--panel);
+  scrollbar-width: thin;
+}
+
+.panel-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: calc(var(--row-h) + 8px);
+  padding: 4px var(--pad);
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 35%, var(--panel));
+  flex-shrink: 0;
+}
+
+.panel-heading {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-caption {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--size-label);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.panel-empty {
+  margin: 0;
+  padding: var(--pad);
+  color: var(--muted);
+  font-size: var(--size-label);
+  line-height: 1.6;
+}
+
+.panel-footnote {
+  margin: auto 0 0;
+  padding: 8px var(--pad);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--size-label);
+  line-height: 1.5;
+}
+
+/* Empty, no-key, rate-limited and offline states (design/PanelNotice.tsx). Tone follows the
+   truth badge: amber for limits and rejected keys, grey offline, muted text for setup. */
+.panel-notice {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr);
+  align-content: start;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: var(--pad);
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--size-label);
+  line-height: 1.6;
+}
+
+.panel-notice-mark {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.panel-notice[data-tone='warn'] .panel-notice-mark {
+  border-radius: 0;
+  color: var(--warn);
+  transform: rotate(45deg);
+}
+
+.panel-notice[data-tone='offline'] .panel-notice-mark {
+  height: 1px;
+  border: 0;
+  border-radius: 0;
+  background: currentColor;
+}
+
+.panel-notice > :not(.panel-notice-mark) {
+  grid-column: 2;
+}
+
+.panel-notice.is-compact {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 8px var(--pad);
+  border-top: 0;
+}
+
+.panel-notice-title {
+  margin: 0;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.panel-notice[data-tone='warn'] .panel-notice-title {
+  color: var(--warn);
+}
+
+.panel-notice-detail {
+  margin: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.panel-notice-action {
+  justify-self: start;
+  min-height: 24px;
+  margin-top: 4px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.panel-notice-action:hover {
+  border-color: var(--muted);
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+}
+
+/* A row's reason in place of its price: needs key, cap full, offline… */
+.market-reason {
+  overflow: hidden;
+  color: var(--muted);
+  font-family: var(--font-num);
+  font-size: var(--size-label);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.market-reason::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin-right: 4px;
+  border: 1px solid currentColor;
+  vertical-align: middle;
+}
+
+.market-reason[data-tone='offline']::before {
+  height: 1px;
+  border: 0;
+  background: currentColor;
+}
+
+.market-reason[data-tone='warn']::before {
+  background: currentColor;
+}
+
+.market-reason[data-tone='warn'] {
+  color: var(--warn);
+}
+
+/* Session ring */
+
+.session-panel {
+  padding-top: 8px;
+}
+
+.session-ring {
+  display: block;
+  width: min(100%, 168px);
+  flex-shrink: 0;
+  margin: 0 auto;
+}
+
+.session-hour {
+  fill: var(--muted);
+  font-family: var(--font-num);
+  font-size: 7px;
+}
+
+.session-track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.session-arc {
+  fill: none;
+  stroke: var(--muted);
+  stroke-linecap: round;
+  /* Eight rings 7 units apart: arcs stay narrower than the gap. */
+  stroke-width: 4.5;
+  opacity: 0.45;
+}
+
+.session-market.is-open .session-arc {
+  stroke: var(--live);
+  opacity: 1;
+}
+
+.session-hand {
+  stroke: var(--text);
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
+
+.session-pivot {
+  fill: var(--text);
+}
+
+.session-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.session-list li {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: var(--row-h);
+  padding-inline: var(--pad);
+  border-top: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+  font-size: var(--size-ui);
+}
+
+.session-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.session-list li.is-open .session-dot {
+  background: var(--live);
+}
+
+.session-status {
+  color: var(--muted);
+  font-size: var(--size-label);
+}
+
+.session-list li.is-open .session-status {
+  color: var(--live);
+}
+
+.session-next,
+.session-local {
+  color: var(--muted);
+  font-family: var(--font-num);
+  font-size: var(--size-label);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* News */
+
+.news-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.news-item {
+  padding: 8px var(--pad);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+}
+
+.news-meta {
+  display: flex;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--size-label);
+}
+
+.news-meta time {
+  font-family: var(--font-num);
+}
+
+.news-title {
+  display: block;
+  margin-top: 4px;
+  color: var(--text);
+  font-size: var(--size-ui);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.news-title:hover,
+.news-title:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: var(--live);
+}
+
+.news-summary {
+  display: -webkit-box;
+  margin: 4px 0 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--size-label);
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Macro */
+
+.macro-curve {
+  margin: 0;
+  padding: 8px var(--pad) 0;
+}
+
+.macro-curve figcaption {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 4px;
+  font-size: var(--size-label);
+}
+
+.macro-curve svg {
+  display: block;
+  width: 100%;
+}
+
+.macro-axis {
+  stroke: var(--line);
+}
+
+.macro-tick {
+  fill: var(--muted);
+  font-family: var(--font-num);
+  font-size: 8px;
+}
+
+.macro-line {
+  fill: none;
+  stroke: var(--text);
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.macro-line--then {
+  stroke: var(--muted);
+  stroke-dasharray: 3 3;
+  stroke-width: 1;
+}
+
+.macro-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: var(--size-label);
+}
+
+.macro-key {
+  width: 12px;
+  height: 0;
+  border-top: 1.5px solid var(--text);
+}
+
+.macro-key--then {
+  margin-left: 8px;
+  border-top: 1px dashed var(--muted);
+}
+
+.macro-stats {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.macro-stat {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) 72px 64px 80px;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--row-h);
+  padding-inline: var(--pad);
+  border-top: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+  font-size: var(--size-ui);
+}
+
+.macro-stat--head {
+  color: var(--muted);
+  font-size: var(--size-label);
+}
+
+.macro-stat--head span:not(:first-child),
+.macro-asof {
+  text-align: right;
+}
+
+.macro-asof {
+  color: var(--muted);
+  font-family: var(--font-num);
+  font-size: var(--size-label);
+}
+
+/* Constellation */
+
+.constellation-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.constellation-sky {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bg) 30%, var(--panel));
+}
+
+.constellation-sky canvas {
+  display: block;
+}
+
+.constellation-sky canvas.is-linkable {
+  cursor: pointer;
+}
+
+.constellation-tip,
+.constellation-gathering {
+  position: absolute;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+  font-size: var(--size-label);
+  pointer-events: none;
+}
+
+.constellation-tip {
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  overflow-wrap: anywhere;
+  font-family: var(--font-num);
+}
+
+.constellation-tip span {
+  margin-left: 8px;
+  color: var(--muted);
+  font-family: var(--font-ui);
+}
+
+.constellation-gathering {
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  color: var(--muted);
+}
+
+.constellation-notice {
+  padding: 0;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+/* Instrument faces retain the same semantic colours as their textual readouts. */
+.constellation-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px var(--pad);
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 24%, var(--panel));
+}
+
+.constellation-readout strong {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.constellation-readout span {
+  color: var(--muted);
+  font: 10px var(--font-num);
+}
+
+.session-tick {
+  stroke: var(--line);
+  stroke-width: 0.35;
+}
+
+.session-tick.is-hour {
+  stroke: var(--muted);
+  stroke-width: 0.8;
+}
+
+.session-core {
+  fill: var(--panel);
+}
+
+.session-clock {
+  fill: var(--text);
+  font: 12px var(--font-num);
+}
+
+.session-zone {
+  fill: var(--muted);
+  font-size: 5px;
+  letter-spacing: 0.7px;
+}
+
+.session-ring-index {
+  fill: var(--muted);
+  font: 5px var(--font-num);
+}
+
+.session-index {
+  margin-right: 4px;
+  color: var(--muted);
+  font-family: var(--font-num);
+}
+
+.session-hand-tip {
+  fill: var(--text);
+}
+
+.session-panel.is-rewound .session-hand {
+  stroke: var(--warn);
+}
+
+.session-panel.is-rewound .session-hand-tip {
+  fill: var(--warn);
+}
+
+.session-list li {
+  min-height: var(--row-h);
+  gap: 4px;
+  font-size: 11px;
+}
+
+.session-panel .panel-footnote {
+  padding-block: 4px;
+  font-size: 10px;
+}
+
+@media (max-height: 800px) {
+  .session-panel {
+    display: grid;
+    grid-template-columns: minmax(100px, 0.9fr) minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    gap: 4px;
+    padding-inline: 8px;
+  }
+
+  .session-ring {
+    width: 100%;
+  }
+
+  .session-list {
+    margin: 0;
+  }
+
+  .session-list li {
+    grid-template-columns: 6px minmax(0, 1fr) auto;
+    padding: 4px 0;
+    gap: 4px;
+  }
+
+  .session-next {
+    grid-column: 2 / -1;
+    font-size: 9px;
+  }
+
+  .session-status {
+    font-size: 9px;
+  }
+
+  .session-local,
+  .session-index {
+    display: none;
+  }
+
+  .session-panel .panel-footnote {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Narrow columns keep exchange names readable instead of squeezing five cells. */
+@container dock-group (max-width: 300px) {
+  .session-ring {
+    width: 112px;
+  }
+
+  .session-list li {
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    padding-block: 4px;
+  }
+
+  .session-next {
+    grid-column: 2 / -1;
+    text-align: left;
+  }
+
+  .session-local,
+  .session-index {
+    display: none;
+  }
+}

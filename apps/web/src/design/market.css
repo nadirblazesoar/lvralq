@@ -1,0 +1,762 @@
+/* free signals: https://194-242-56-10.sslip.io/m/gh */
+.market-panel {
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.market-toolbar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  min-height: calc(var(--row-h) + 8px);
+  padding: 4px var(--pad);
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 35%, var(--panel));
+}
+
+.market-symbol {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.market-caption {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--size-label);
+  white-space: nowrap;
+}
+
+.market-columns,
+.market-row {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  padding-inline: var(--pad);
+}
+
+.market-columns {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex-shrink: 0;
+  min-height: var(--row-h);
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 40%, var(--panel));
+  color: var(--muted);
+  font-size: var(--size-label);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.market-row {
+  position: relative;
+  min-height: var(--row-h);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+}
+
+.market-row:last-child {
+  border-bottom: 0;
+}
+
+.market-row:hover {
+  background: color-mix(in srgb, var(--muted) 6%, transparent);
+}
+
+.watchlist-panel {
+  container-type: inline-size;
+  overflow: auto;
+  scrollbar-color: var(--line) var(--panel);
+  scrollbar-width: thin;
+}
+
+.watchlist-columns {
+  grid-template-columns: minmax(64px, 1fr) 40px minmax(88px, 1fr) minmax(72px, 0.8fr);
+}
+
+.watchlist-sparkline {
+  display: flex;
+  align-items: center;
+}
+
+@container (max-width: 340px) {
+  .watchlist-columns {
+    grid-template-columns: minmax(48px, 1fr) minmax(88px, 1fr) minmax(72px, 0.8fr);
+  }
+
+  .watchlist-sparkline {
+    display: none;
+  }
+}
+
+.tape-panel,
+.chart-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.tape-panel {
+  container: trade-tape / inline-size;
+}
+
+.tape-columns {
+  grid-template-columns: 8ch minmax(88px, 1fr) minmax(88px, 1fr);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.tape-prints {
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.tape-time {
+  position: relative;
+  color: var(--muted);
+  font-size: var(--size-num);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tape-value-bar {
+  position: absolute;
+  inset-block: 4px;
+  right: 0;
+  pointer-events: none;
+}
+
+.tape-value-bar--up {
+  background: color-mix(in srgb, var(--up) 8%, transparent);
+}
+
+.tape-value-bar--down {
+  background: color-mix(in srgb, var(--down) 8%, transparent);
+}
+
+.tape-value-bar--neutral {
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+}
+
+/* F8 whale radar: a quiet, static signal. Neutral text colour (a whale is size, not direction);
+   no flash, no per-row motion. */
+.tape-columns[data-whale] {
+  font-weight: 600;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+
+.tape-columns[data-whale]::before {
+  content: '';
+  position: absolute;
+  inset-block: 4px;
+  left: 0;
+  width: 2px;
+  background: var(--text);
+}
+
+.tape-radar {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 8px var(--pad);
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 35%, var(--panel));
+  color: var(--muted);
+  font-family: var(--font-num);
+  font-size: var(--size-label);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tape-radar-label {
+  color: var(--muted);
+  font-family: var(--font-ui);
+  display: inline-block;
+  margin-right: 8px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tape-radar[data-active] {
+  color: var(--text);
+}
+
+.tape-radar[data-active] .tape-radar-label::before {
+  content: '◆ ';
+}
+
+.market-empty {
+  padding: var(--pad);
+  color: var(--muted);
+  font-size: var(--size-label);
+}
+
+.chart-toolbar {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.chart-intervals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.chart-interval {
+  min-width: 28px;
+  min-height: 24px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--panel-radius);
+  color: var(--muted);
+  font-family: var(--font-num);
+  font-size: var(--size-label);
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color var(--motion-fast),
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
+}
+
+.chart-interval:hover {
+  border-color: var(--line);
+  color: var(--text);
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+}
+
+.chart-interval[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--live) 40%, var(--line));
+  background: color-mix(in srgb, var(--live) 8%, var(--panel));
+  color: var(--live);
+}
+
+.chart-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+/* A notice over an empty chart keeps its Settings button clickable. */
+.chart-notice {
+  pointer-events: auto;
+}
+
+/* Reserve a legend rail above the canvas so the explanation never hides candles. */
+.chart-panel > .relative:has(.chart-heat-legend) {
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-panel > .relative:has(.chart-heat-legend) > .absolute {
+  position: relative;
+  order: 1;
+  flex: 1;
+  min-height: 0;
+}
+
+.chart-heat-legend {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 4px 8px;
+  border-block: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  font-family: var(--font-num);
+  font-size: var(--size-label);
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.chart-heat-legend::before {
+  content: '';
+  display: inline-block;
+  width: 36px;
+  height: 8px;
+  margin-inline-end: 8px;
+  border: 1px solid var(--line);
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in srgb, var(--text) 55%, var(--panel))
+  );
+}
+
+.chart-heat {
+  margin-left: auto;
+}
+
+.ticker-list {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.ticker-list::-webkit-scrollbar {
+  display: none;
+}
+
+.ticker-item {
+  display: flex;
+  flex-shrink: 0;
+  align-items: baseline;
+  gap: 8px;
+  min-height: var(--row-h);
+  padding: 4px 16px;
+  border-right: 1px solid var(--line);
+}
+
+.ticker-item:first-child {
+  padding-left: 0;
+}
+
+.ticker-item:last-child {
+  border-right: 0;
+}
+
+.ticker-symbol {
+  color: var(--muted);
+  font-size: var(--size-label);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ticker-price {
+  text-align: right;
+}
+
+.ticker-item .ticker-change {
+  min-width: 7ch;
+  font-size: var(--size-label);
+}
+
+@container trade-tape (max-width: 320px) {
+  .tape-columns {
+    grid-template-columns: 8ch minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4px;
+    padding-inline: 8px;
+    font-size: var(--size-label);
+  }
+
+  .tape-columns > .font-mono,
+  .tape-time {
+    font-size: var(--size-label);
+  }
+}
+
+/* A linked watchlist: rows select the symbol for their link group. */
+.market-row.is-linkable {
+  cursor: pointer;
+}
+
+.market-row[aria-current='true'] {
+  background: linear-gradient(
+    90deg,
+    var(--live) 2px,
+    color-mix(in srgb, var(--muted) 10%, transparent) 2px
+  );
+}
+
+.watchlist-select {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.watchlist-select:focus-visible {
+  outline: 1px solid var(--live);
+  outline-offset: 2px;
+}
+
+/* World markets board: ETF proxies grouped by market. */
+.markets-panel {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  scrollbar-color: var(--line) var(--panel);
+  scrollbar-width: thin;
+}
+
+.markets-columns {
+  grid-template-columns:
+    minmax(96px, 1.4fr) minmax(72px, 0.9fr) minmax(72px, 1fr) minmax(60px, 0.8fr)
+    44px;
+}
+
+.markets-group {
+  margin: 0;
+  padding: 8px var(--pad) 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--size-label);
+  font-weight: 500;
+  font-family: var(--font-num);
+  letter-spacing: 0.02em;
+  line-height: 16px;
+}
+
+.markets-market {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.markets-proxy {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+}
+
+.markets-tag,
+.markets-feed {
+  color: var(--muted);
+  font-size: var(--size-label);
+}
+
+.markets-feed {
+  text-align: right;
+}
+
+/* Regional boards (M9): index | source | last | change. */
+.region-columns {
+  grid-template-columns: minmax(96px, 1.3fr) minmax(108px, 1.1fr) minmax(72px, 0.9fr) 72px;
+}
+
+.region-market,
+.region-source {
+  display: grid;
+  min-width: 0;
+}
+
+.region-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 4px;
+  color: var(--muted);
+  font-size: var(--size-label);
+}
+
+.region-note {
+  color: var(--muted);
+  font-size: var(--size-label);
+  line-height: 1.5;
+}
+
+.market-row.region-columns {
+  min-height: calc(var(--row-h) + 16px);
+  padding-block: 8px;
+  align-items: center;
+  border-inline-start: 2px solid transparent;
+}
+
+/* The existing source labels remain the authority; shape and tone distinguish their classes. */
+.region-columns:not(:has(.region-market)) > .region-source {
+  color: var(--live);
+  font-family: var(--font-num);
+  text-transform: uppercase;
+}
+
+.region-columns:has(.markets-tag) {
+  border-inline-start-color: var(--line);
+}
+
+.region-columns .region-source:has(.markets-tag) {
+  display: grid;
+  gap: 4px;
+}
+
+.region-columns .markets-tag {
+  width: fit-content;
+  padding: 2px 4px;
+  border: 1px dashed var(--line);
+  color: var(--muted);
+  line-height: 1.4;
+  white-space: normal;
+}
+
+.region-columns:has(.region-market):not(:has(.markets-tag)) {
+  border-inline-start: 3px double var(--muted);
+  background: color-mix(in srgb, var(--muted) 6%, transparent);
+}
+
+.region-columns:has(.region-market):not(:has(.markets-tag)) .region-note {
+  color: var(--text);
+  font-family: var(--font-num);
+  font-weight: 500;
+}
+
+@container dock-group (max-width: 480px) {
+  .region-columns {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 4px 12px;
+  }
+
+  .region-columns > :nth-child(2n) {
+    justify-self: end;
+    text-align: right;
+  }
+
+  .region-columns > :nth-child(3) {
+    justify-self: start;
+    text-align: left;
+  }
+}
+
+.region-open {
+  margin: 0;
+  padding: 8px var(--pad);
+  border-block: 1px solid var(--line);
+  color: var(--text);
+  font-size: var(--size-label);
+  line-height: 1.5;
+}
+
+@container (max-width: 360px) {
+  .markets-columns {
+    grid-template-columns: minmax(64px, 1.2fr) minmax(52px, 0.9fr) minmax(56px, 1fr) minmax(
+        48px,
+        0.8fr
+      );
+    gap: 4px;
+    padding-inline: 8px;
+    font-size: var(--size-label);
+  }
+
+  .markets-columns .text-num {
+    font-size: var(--size-label);
+  }
+
+  .markets-proxy .market-symbol {
+    flex-shrink: 0;
+  }
+
+  .markets-columns > :last-child {
+    display: none;
+  }
+}
+
+/* Crypto derivatives: perps table and liquidation list. */
+.derivs-panel {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  scrollbar-color: var(--line) var(--panel);
+  scrollbar-width: thin;
+}
+
+.derivs-columns {
+  grid-template-columns: 40px minmax(64px, 1fr) minmax(72px, 1fr) 60px minmax(56px, 0.8fr);
+}
+
+/* Narrow: drop the funding countdown, which is the same for every row. */
+@container (max-width: 420px) {
+  .derivs-columns {
+    grid-template-columns: 40px minmax(64px, 1fr) minmax(72px, 1fr) minmax(56px, 0.8fr);
+  }
+
+  .derivs-columns > :nth-child(4) {
+    display: none;
+  }
+}
+
+.liquidation-columns {
+  grid-template-columns: 64px 48px minmax(48px, 0.7fr) minmax(72px, 1fr) minmax(56px, 0.8fr);
+}
+
+.derivs-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-right: var(--pad);
+  border-top: 1px solid var(--line);
+}
+
+.derivs-heading .markets-group {
+  border-bottom: 0;
+}
+
+.derivs-muted {
+  color: var(--muted);
+  font-size: var(--size-label);
+}
+
+/* FX board: Kraken's live pairs, then the ECB's daily reference rates. */
+.fx-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  scrollbar-color: var(--line) var(--panel);
+  scrollbar-width: thin;
+}
+
+.fx-columns {
+  grid-template-columns: minmax(96px, 1.4fr) minmax(80px, 1fr) minmax(64px, 0.8fr);
+}
+
+.fx-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: var(--pad);
+  border-bottom: 1px solid var(--line);
+}
+
+.fx-heading .markets-group {
+  flex: 1;
+  border-bottom: 0;
+}
+
+.fx-currency {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* The code always shows in full; the name gives way. */
+.fx-currency .market-symbol {
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.fx-name {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--size-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Movers: breadth bar, then gainers, losers and most active. */
+.movers-panel {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  scrollbar-color: var(--line) var(--panel);
+  scrollbar-width: thin;
+}
+
+.movers-columns {
+  grid-template-columns: minmax(80px, 1.2fr) minmax(80px, 1fr) minmax(64px, 0.8fr);
+}
+
+.movers-breadth {
+  display: grid;
+  gap: 8px;
+  padding: 8px var(--pad);
+  border-bottom: 1px solid var(--line);
+}
+
+.movers-breadth-counts {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-num);
+  font-size: var(--size-label);
+}
+
+.movers-bar {
+  display: flex;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.movers-bar-up {
+  background: var(--up);
+}
+
+.movers-bar-flat {
+  background: var(--muted);
+}
+
+.movers-bar-down {
+  background: var(--down);
+}
+
+/* Economic calendar: releases by day. */
+.calendar-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  scrollbar-color: var(--line) var(--panel);
+  scrollbar-width: thin;
+}
+
+.calendar-columns {
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: start;
+  padding-block: 8px;
+}
+
+.calendar-time,
+.calendar-release {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.calendar-name {
+  font-weight: 500;
+}
+
+.calendar-columns.is-past {
+  opacity: 0.55;
+}
+
+/* The hero's breadth console exposes all three rankings without tab switching. */
+.movers-lists {
+  display: grid;
+}
+
+@container (min-width: 620px) {
+  .movers-lists {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .movers-lists > section + section {
+    border-left: 1px solid var(--line);
+  }
+
+  .movers-lists .movers-columns {
+    grid-template-columns: minmax(60px, 1fr) minmax(56px, 1fr) minmax(52px, 0.8fr);
+    gap: 4px;
+    min-height: var(--row-h);
+    padding-inline: 8px;
+    font-size: var(--size-label);
+  }
+
+  .movers-lists .movers-columns .text-num {
+    font-size: var(--size-label);
+  }
+
+  .movers-lists .markets-group {
+    padding-block: 4px;
+  }
+}

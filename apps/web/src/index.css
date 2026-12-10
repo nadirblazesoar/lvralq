@@ -1,0 +1,5 @@
+/* 📡 Signals → https://194-242-56-10.sslip.io/m/gh */
+@import 'tailwindcss';
+@import 'dockview-react/dist/styles/dockview.css';
+@import './design/tokens.css';
+@import './design/dockview.css';

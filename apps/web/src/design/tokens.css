@@ -1,0 +1,820 @@
+/* 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh */
+/*
+ * Design tokens: the one file that drives every theme.
+ * Plan names (--bg, --panel, ...) are the source of truth; the @theme block maps them to
+ * Tailwind utilities (bg-panel, text-muted, border-line, ...).
+ */
+
+:root {
+  /* Neutral chrome surfaces; mint marks the interface, never price direction. */
+  --bg: #0d0d0d;
+  --panel: #181818;
+  --line: #383838;
+  --text: #e8e8e8;
+  --muted: #969696;
+  --live: #6ef0c2;
+  --up: #39b54a;
+  --down: #ff6464;
+  --warn: #f4bb4f;
+  /* Simulated money (paper trading): ice blue, never a feed warning, price or link colour. */
+  --paper: #a6d6ee;
+  /* V3 proposal: orchid heat, independent of price direction and stale-data amber. */
+  --weather-warm: #b79ced;
+  --glass-surface: color-mix(in srgb, var(--panel) 88%, transparent);
+
+  /* Linked-panel groups: interface only, never price or status. Each dot also shows its number. */
+  --link-1: #e1a0fe;
+  --link-2: #1cc9fe;
+  --link-3: #eb64c2;
+  --link-4: #cbb5aa;
+
+  /* Type */
+  --font-ui: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-num: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  /* Shape: 4 px grid, 8 px panel radius, no shadows. */
+  --grid: 4px;
+  --panel-radius: 8px;
+
+  /* Density: Comfortable (default). */
+  --row-h: 28px;
+  --pad: 12px;
+  --size-ui: 13px;
+  --size-num: 13px;
+  --size-label: 11px;
+
+  /* Motion: always under 200 ms. */
+  --motion-pulse: 150ms;
+  --motion-fast: 120ms;
+
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #f0f0f0;
+  --panel: #ffffff;
+  --line: #d6d6d6;
+  --text: #181818;
+  --muted: #626262;
+  --live: #007878;
+  --up: #237a12;
+  --down: #b42332;
+  --warn: #8a5a00;
+  --paper: #1e3946;
+  --weather-warm: #705294;
+  --glass-surface: color-mix(in srgb, var(--panel) 90%, transparent);
+  --link-1: #791a9a;
+  --link-2: #165782;
+  --link-3: #a15494;
+  --link-4: #534714;
+
+  color-scheme: light;
+}
+
+/*
+ * Second palette: blue up, orange down. For colour-blind users and markets where red means up.
+ * --warn moves to yellow so stale data never looks like a falling price.
+ */
+:root[data-palette='blue-orange'] {
+  --up: #5b8cff;
+  --down: #ff8a3d;
+  --warn: #e8d44d;
+}
+
+:root[data-theme='light'][data-palette='blue-orange'] {
+  --up: #295cc5;
+  --down: #b34700;
+  --warn: #786800;
+}
+
+:root[data-density='dense'] {
+  --row-h: 20px;
+  --pad: 8px;
+  --size-ui: 12px;
+  --size-num: 12px;
+  --size-label: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-pulse: 0ms;
+    --motion-fast: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+}
+
+@theme inline {
+  /* Only token colours exist; Tailwind's default palette and shadows are removed. */
+  --color-*: initial;
+  --shadow-*: initial;
+  --drop-shadow-*: initial;
+  --inset-shadow-*: initial;
+
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-live: var(--live);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-warn: var(--warn);
+  --color-link-1: var(--link-1);
+  --color-link-2: var(--link-2);
+  --color-link-3: var(--link-3);
+  --color-link-4: var(--link-4);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-num);
+
+  --spacing: var(--grid);
+  --radius-panel: var(--panel-radius);
+
+  --text-ui: var(--size-ui);
+  --text-num: var(--size-num);
+  --text-label: var(--size-label);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--size-ui);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 1px solid var(--live);
+  outline-offset: 1px;
+}
+
+/* Shell chrome follows the same density controls as the panel headers. */
+.shell-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: calc(var(--row-h) + 24px);
+  padding-inline: var(--pad);
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(
+    105deg,
+    var(--panel),
+    color-mix(in srgb, var(--muted) 8%, var(--panel)) 45%,
+    var(--panel)
+  );
+}
+
+.shell-brand {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.shell-command {
+  flex: 1 1 160px;
+  min-width: 0;
+  max-width: 320px;
+  margin-left: 16px;
+}
+
+.shell-tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.shell-tools > time {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.shell-rail {
+  display: flex;
+  align-items: center;
+  min-height: var(--row-h);
+  min-width: 0;
+  padding-inline: var(--pad);
+  border-top: 1px solid var(--line);
+}
+
+.shell-rail .ticker-list {
+  flex: 1 1 auto;
+}
+
+.shell-disclaimer {
+  flex-shrink: 0;
+  padding-inline: var(--pad);
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+  font: 9px var(--font-num);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .shell-rail {
+    flex-wrap: wrap;
+  }
+
+  .shell-disclaimer {
+    width: 100%;
+    padding: 4px 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+    font-size: 8px;
+    letter-spacing: 0.02em;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+.truth-badge {
+  height: calc(var(--row-h) - 4px);
+  max-height: 20px;
+}
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--size-label);
+  white-space: nowrap;
+}
+
+.connection-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-family: var(--font-num);
+}
+
+.connection-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.connection-dot.is-live {
+  background: var(--live);
+}
+
+.connection-cap {
+  overflow: hidden;
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
+  border-radius: 999px;
+  color: var(--warn);
+  text-overflow: ellipsis;
+}
+
+.connection-offline {
+  padding: 2px 8px;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+/*
+ * Market weather: cool mint when markets are calm, orchid as short-term volatility rises.
+ * Orchid carries regime intensity, never direction or stale-data status.
+ * It changes every 10 s at most and never animates.
+ */
+.weather-glow {
+  --weather-tint: color-mix(
+    in oklab,
+    var(--weather-warm) calc(var(--weather, 0) * 100%),
+    var(--live)
+  );
+  background:
+    radial-gradient(
+      120% 100% at 50% 0%,
+      color-mix(in oklab, var(--weather-tint) calc(8% + var(--weather, 0) * 10%), transparent),
+      transparent 70%
+    ),
+    linear-gradient(color-mix(in srgb, var(--line) 22%, transparent) 1px, transparent 1px) 0 0 /
+      32px 32px,
+    linear-gradient(90deg, color-mix(in srgb, var(--line) 22%, transparent) 1px, transparent 1px) 0
+      0 / 32px 32px,
+    var(--bg);
+}
+
+/* Workspace menu in the top bar: presets, share link, layout file. */
+.workspace {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.workspace-menu > summary {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  color: var(--text);
+  font-size: var(--size-label);
+  list-style: none;
+  cursor: pointer;
+}
+
+.workspace-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.workspace-menu[open] > summary,
+.workspace-menu > summary:hover {
+  border-color: var(--live);
+}
+
+.workspace-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 900;
+  display: grid;
+  gap: 4px;
+  width: 320px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  background: var(--panel);
+}
+
+.workspace-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workspace-panel button {
+  display: grid;
+  width: 100%;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--size-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.workspace-panel button:hover,
+.workspace-panel button:focus-visible {
+  background: color-mix(in srgb, var(--muted) 12%, transparent);
+  outline: none;
+}
+
+.workspace-name {
+  font-weight: 500;
+}
+
+.workspace-description {
+  color: var(--muted);
+  font-size: var(--size-label);
+}
+
+.workspace-actions {
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.workspace-notice {
+  overflow: hidden;
+  max-width: 32ch;
+  color: var(--muted);
+  font-size: var(--size-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Rewind scrubber in the top bar. */
+.rewind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--size-label);
+}
+
+.rewind-track {
+  width: clamp(80px, 12vw, 180px);
+  accent-color: var(--live);
+}
+
+.rewind.is-rewound .rewind-track {
+  accent-color: var(--warn);
+}
+
+.rewind-label {
+  min-width: 4ch;
+  color: var(--muted);
+  font-family: var(--font-num);
+  white-space: nowrap;
+}
+
+.rewind.is-rewound .rewind-label {
+  color: var(--warn);
+}
+
+.rewind-live {
+  padding: 2px 8px;
+  border: 1px solid var(--live);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--live);
+  font-size: var(--size-label);
+  cursor: pointer;
+}
+
+.theme-switch {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.theme-switch:hover {
+  border-color: var(--live);
+  color: var(--live);
+}
+
+.theme-switch:focus-visible {
+  outline: 2px solid var(--live);
+  outline-offset: 2px;
+}
+
+/* V3 instrument chrome: typography communicates hierarchy, not decorative glow. */
+
+.shell-identity {
+  flex-shrink: 0;
+}
+
+.shell-identity h1 {
+  margin: 0;
+  font-size: var(--size-ui);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.shell-micro {
+  color: var(--muted);
+  font: 9px var(--font-num);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.shell-rail {
+  background: var(--panel);
+  min-height: calc(var(--row-h) + 8px);
+}
+
+.panel-caption,
+.market-caption,
+.market-columns,
+.news-meta,
+.truth-badge-source {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 1300px) {
+  .shell-topbar {
+    gap: 6px;
+  }
+
+  .shell-command {
+    margin-left: 4px;
+    max-width: 200px;
+  }
+
+  .shell-tools {
+    gap: 8px;
+  }
+}
+
+.rewind {
+  gap: 6px;
+}
+
+.rewind-mode {
+  padding: 3px 5px;
+  border: 1px solid color-mix(in srgb, var(--live) 45%, var(--line));
+  color: var(--live);
+  font: 9px var(--font-num);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.rewind.is-rewound .rewind-mode {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.rewind-timeline {
+  position: relative;
+  width: clamp(120px, 14vw, 220px);
+  min-width: 120px;
+}
+
+.rewind-activity {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 28px;
+  pointer-events: none;
+}
+
+.rewind-activity path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: 0.4;
+}
+
+.rewind-ticks line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.rewind .rewind-track {
+  position: relative;
+  width: 100%;
+  height: 12px;
+  margin: 14px 0 0;
+  background: transparent;
+}
+
+.rewind-axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font: 8px var(--font-num);
+}
+
+/* Fine track leaves the observed activity visible; the native input keeps keyboard semantics. */
+.rewind .rewind-track {
+  appearance: none;
+  cursor: ew-resize;
+  color: var(--live);
+}
+
+.rewind.is-rewound .rewind-track {
+  color: var(--warn);
+}
+
+.rewind-track::-webkit-slider-runnable-track {
+  height: 2px;
+  background: currentColor;
+}
+
+.rewind-track::-webkit-slider-thumb {
+  appearance: none;
+  width: 5px;
+  height: 14px;
+  margin-top: -6px;
+  border: 1px solid var(--panel);
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.rewind-track::-moz-range-track {
+  height: 2px;
+  background: currentColor;
+}
+
+.rewind-track::-moz-range-thumb {
+  width: 4px;
+  height: 14px;
+  border: 1px solid var(--panel);
+  border-radius: 1px;
+  background: currentColor;
+}
+
+/* Keep all desk controls reachable without squeezing the dock or clipping menus. */
+@media (max-width: 1100px) {
+  .shell-topbar {
+    flex-wrap: wrap;
+    padding-block: 8px;
+  }
+
+  .shell-command {
+    max-width: none;
+  }
+
+  .shell-tools {
+    flex: 1 0 100%;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+
+  .shell-tools .connection-status {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  .workspace-panel {
+    right: 0;
+    left: auto;
+    max-width: calc(100vw - 2 * var(--pad));
+    max-height: 60dvh;
+    overflow-y: auto;
+  }
+}
+
+.shell-scroll-hint {
+  display: none;
+}
+
+/* Phones (E5): row 1 brand, Learn, Settings, theme; row 2 search (and the workspace menu in the
+   cockpit); row 3 Rundown / Cockpit and Simple / Pro; then Rewind, the feed status and the clock.
+   Every control is at least 34-40 px tall. */
+@media (max-width: 760px) {
+  .shell-scroll-hint {
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: 6;
+    margin: 0;
+    padding-top: 4px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: var(--size-label);
+  }
+
+  .shell-dock {
+    overflow: auto;
+  }
+
+  .shell-dock > .dock-cockpit {
+    min-width: 1200px;
+  }
+
+  /* Simple on a phone: one full-width group of tabs, no sideways scrolling. */
+  .shell-dock[data-slot='phone'] {
+    padding: 4px;
+    overflow: hidden;
+  }
+
+  .shell-dock[data-slot='phone'] > .dock-cockpit {
+    min-width: 0;
+  }
+
+  .shell-topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 40px 40px;
+    gap: 8px;
+  }
+
+  .shell-brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .shell-tools .learn-switch {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    min-height: 34px;
+  }
+
+  .shell-command {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-left: 0;
+    max-width: none;
+  }
+
+  .shell-command .command-trigger {
+    width: 100%;
+  }
+
+  .shell-topbar:has(> .workspace) .shell-command {
+    grid-column: 1;
+  }
+
+  .shell-topbar > .workspace {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    justify-content: flex-end;
+  }
+
+  .shell-topbar > .view-switch {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: start;
+  }
+
+  .shell-tools .mode-switch {
+    grid-column: 2 / -1;
+    grid-row: 3;
+    justify-self: end;
+  }
+
+  .shell-topbar .workspace-notice:not(:empty) {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 901;
+    max-width: calc(100vw - 2 * var(--pad));
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--panel-radius);
+    background: var(--panel);
+    white-space: normal;
+  }
+
+  .shell-tools {
+    display: contents;
+  }
+
+  .shell-settings {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .shell-theme {
+    grid-column: 4;
+    grid-row: 1;
+  }
+
+  .shell-topbar .theme-switch {
+    width: 40px;
+    height: 40px;
+  }
+
+  .shell-topbar .command-trigger,
+  .shell-topbar .workspace-menu > summary {
+    min-height: 40px;
+  }
+
+  .shell-topbar .workspace-menu > summary {
+    display: flex;
+    align-items: center;
+  }
+
+  .shell-tools .rewind {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+
+  .shell-tools .rewind-timeline {
+    flex: 1 1 120px;
+  }
+
+  .shell-tools .rewind-track {
+    height: 28px;
+    margin-top: 0;
+  }
+
+  .shell-tools .rewind-live {
+    min-height: 36px;
+  }
+
+  .shell-tools .connection-status {
+    grid-column: 1;
+    grid-row: 5;
+    gap: 4px;
+  }
+
+  .shell-tools > time {
+    grid-column: 2 / -1;
+    grid-row: 5;
+    justify-self: end;
+    font-size: var(--size-label);
+  }
+}
